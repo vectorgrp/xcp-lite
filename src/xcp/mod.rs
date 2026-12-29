@@ -84,7 +84,8 @@ pub struct XcpEvent {
 
 impl XcpEvent {
     /// Maximum number of events
-    pub const XCP_MAX_EVENTS: u16 = 1024;
+    /// Must be equal to OPTION_DAQ_EVENT_COUNT in xcplib_cfg/xcplib_rust_cfg.h
+    pub const XCP_MAX_EVENTS: u16 = 1000;
     /// Maximum number of thread local event instances
     pub const XCP_MAX_EVENT_INSTS: u16 = 255;
     /// Undefined event id number

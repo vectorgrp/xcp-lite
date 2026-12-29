@@ -7,16 +7,31 @@ rust-version = "1.90.0"
 authors = ["RainerZ"]
 description = "Measurement and Calibration for Rust with XCP, based on XCPlite"
 readme = "README.md"
-keywords = ["XCP","Rust","Vector","ASAM","CANape","A2L"]
+keywords = ["xcp", "a2l", "asam", "calibration", "measurement"]
 license = "MIT OR Apache-2.0"
 homepage = "https://vector.com"
 repository = "https://github.com/vectorgrp/xcp-lite"
-categories = ["MC"]
+categories = ["automotive", "embedded"]
+# Only what the build needs: the Rust sources, the build script, the C sources and headers of xcplib and its configuration
+include = [
+    "/src/**/*.rs",
+    "/build.rs",
+    # bindgen formats the bindings with it: without it build.rs rewrites src/xcp/xcplib.rs in the package
+    "/rustfmt.toml",
+    "/xcplib_cfg/*.h",
+    "/xcplib/inc/*",
+    "/xcplib/src/*.c",
+    "/xcplib/src/*.h",
+    "/xcplib/LICENSE",
+    "/README.md",
+    "/CHANGELOG.md",
+    "/LICENSE-MIT",
+    "/LICENSE-APACHE",
+]
 
 [workspace]
 members = [
     "tests/support/xcp_test_client",  
-    "xcp_idl_generator",      
     "examples/common",
     "examples/all_features_demo",
     "examples/hello_xcp",
@@ -25,16 +40,17 @@ members = [
     "examples/single_thread_demo",
     "examples/multi_thread_demo",
     "examples/point_cloud_demo",
+    "examples/point_cloud_demo/xcp_idl_generator",
     "examples/rayon_demo",
     "examples/tokio_demo",
 ]
 
 [workspace.package]
-version = "3.0.12"
+version = "3.0.14"
 
 [workspace.dependencies]
 # Registry (pure Rust, no C/xcplib dependency) with the McRegisterType derive macro, https://github.com/RainerZ/xcp-registry
-xcp_registry = "0.1"
+xcp_registry = "0.2"
 
 # To try a local clone of the registry instead of the published crates, enable:
 # [patch.crates-io]
@@ -73,18 +89,8 @@ a2l_reader = ["xcp_registry/a2l_reader"]
 thiserror = "2.0.21"
 #thiserror = "2.0"
 
-# A macro to generate structures which behave like bitflags
-bitflags = "2.13.2"
-
 # Logging
 log = "0.4.35"
-env_logger = "0.11.11"
-
-# Alloc stats
-stats_alloc = "0.1.10"
-
-# Collects build-information of your Rust crate, used to generate EPK
-build-info = "0.0.47"
 
 # A macro for declaring lazily evaluated statics
 lazy_static = "1.5"
@@ -93,10 +99,6 @@ lazy_static = "1.5"
 # Used for deterministic, link-time collection of calibration segments (see cal_seg! macro).
 # Optional: only pulled in by the `linkme` feature (enabled by default).
 linkme = { version = "0.3", optional = true }
-
-# Single assignment cells
-once_cell = "1.21.4"
-static_cell = "2.1.1"
 
 # More compact and efficient implementations of the standard synchronization primitives
 parking_lot = "0.12.5"
@@ -109,16 +111,11 @@ regex = "1.13.1"
 serde = "1.0"
 serde_json =  "1.0"  
 
-# proc-macro CDR IDL generator for structs
-xcp_idl_generator  = { path = "./xcp_idl_generator/"}
-xcp_idl_generator_derive  = { path = "./xcp_idl_generator/xcp_idl_generator_derive/"}
-
 # Registry (pure Rust, no C/xcplib dependency) with the McRegisterType derive macro
 xcp_registry = { workspace = true }
 
-anyhow = "1.0"
-
 [dev-dependencies]
+env_logger = "0.11.11"
 xcp_test_client = { path = "./tests/support/xcp_test_client" }
 tokio = { version = "1.54.1", features = ["full"] }
 rand = "0.10"

@@ -3,13 +3,28 @@
 All notable changes to Rust xcp-lite are documented in this file.
 
 
+## [V3.0.14]
+
+- Bugfix: events with an id above 63 can be measured. xcplib was configured for 64 events (`OPTION_DAQ_EVENT_COUNT`) while `XcpEvent::XCP_MAX_EVENTS` allowed 1024, so later events were written to the A2L file but the start of a measurement failed with "Parameter out of range". Both limits are now 1000, the maximum xcplib accepts.
+- The memory for the DAQ lists (`OPTION_DAQ_MEM_SIZE`) is increased from 8 KB to 32 KB. With 8 KB at most 315 events could be measured at the same time, now all 1000 with one signal each, or fewer events with about 5000 signals.
+- xcplib updated from V2.3.4 to V2.5.0: fixes a data race in the clock (timestamps of one thread could go backwards), robust A2L and ELF file upload, unaligned writes, several checks of XCP commands, less cache line sharing in the transmit queue. The new contexts and spans (`OPTION_DAQ_CONTEXT_LIST`) and the experimental VLSD DAQ lists (`OPTION_DAQ_VLSD`) are disabled in `xcplib_rust_cfg.h`.
+- A second XCP server on the same UDP port fails to start, before it received part of the commands.
+- The submodule `xcplib` refers to the master branch of <https://github.com/vectorgrp/XCPlite>.
+- Unused dependencies removed (`anyhow`, `bitflags`, `build-info`, `once_cell`, `static_cell`, `stats_alloc`), `env_logger` is a dev-dependency.
+- `xcp_registry` 0.2.3: booleans keep their type when an A2L file is loaded.
+
+
 ## [V3.0.12]
 
-- The registry crate `xcp_registry` and its derive macro crate have moved to their own repository, <https://github.com/RainerZ/xcp-registry>, and are published on crates.io. xcp-lite, the examples and `xcp_test_client` now use `xcp_registry` version 0.1 from crates.io. The folders `xcp_registry` and `xcp_register_type_derive` are removed from this repository.
+- The registry crate `xcp_registry` and its derive macro crate have moved to their own repository, <https://github.com/RainerZ/xcp-registry>, and are published on crates.io. xcp-lite, the examples and `xcp_test_client` now use `xcp_registry` version 0.2 from crates.io. The folders `xcp_registry` and `xcp_register_type_derive` are removed from this repository.
 - The derive macro crate is renamed from `xcp_register_type_derive` to `xcp_registry_derive`. The macros `McRegisterType` and `McRegisterEnum` keep their names and are re-exported by `xcp_registry` as before.
-- Crates which used `xcp_registry` by path or as a git dependency from this repository have to depend on `xcp_registry = "0.1"` instead.
+- Crates which used `xcp_registry` by path or as a git dependency from this repository have to depend on `xcp_registry = "0.2"` instead.
 - The registry itself has changed between xcp-lite V3.0.11 and `xcp_registry` 0.1.0: errors and warnings instead of panics in the A2L reader and writer, `get_lock()` returns `RegistryGuard`, `load_a2l` and `check_a2l` return `RegistryError`, public types are `#[non_exhaustive]`. See the [changelog of xcp_registry](https://github.com/RainerZ/xcp-registry/blob/main/CHANGELOG.md).
 - xcp_lite no longer depends on the derive macro crate directly, it was not used.
+- `xcp_registry` 0.2: `McValueType::Blob` carries the maximum size (`Blob { idl, size }`), `daq_serialize!` registers the blob with its buffer size there instead of as x dimension; the A2L file is unchanged. 0.2 also reads `AXIS_PTS`, curves and maps without `MATRIX_DIM`, `BLOB` objects with an `ObjectDescription`, and keeps access qualifiers in an A2L round trip.
+- The CDR IDL generator crates `xcp_idl_generator` and `xcp_idl_generator_derive` and the macro `daq_serialize!` move to `point_cloud_demo` (`examples/point_cloud_demo/xcp_idl_generator`, the macro in its `src/main.rs`). `xcp_lite` no longer depends on them and no longer re-exports their prelude (`IdlGenerator`, `GeneratorCollection`, `IDL`, `ctor`, `lazy_static`, ...); an application which used `daq_serialize!` copies both from the example.
+- crates.io metadata: valid categories (`automotive`, `embedded`) and at most five keywords, the same as `xcp_registry` and `xcpclient`.
+- The crate package holds only what the build needs (`include` in `Cargo.toml`): the Rust sources, `build.rs`, `rustfmt.toml`, the C sources and headers of xcplib with its license, the configuration override, README, CHANGELOG and the licenses; 1.4 MB instead of 17 MB.
 
 
 ## [V3.0.11]

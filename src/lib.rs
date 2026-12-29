@@ -34,10 +34,6 @@ pub use registry::McRegisterType;
 // Re-export the McRegisterEnum derive (for integer enums used in registered structs).
 pub use registry::McRegisterEnum;
 
-// Used by macros
-#[doc(hidden)]
-pub use xcp_idl_generator::prelude::*;
-
 // Internal re-exports used by the cal_seg! macro. Not part of the public API.
 #[cfg(feature = "linkme")]
 #[doc(hidden)]

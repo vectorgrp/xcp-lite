@@ -268,9 +268,6 @@ impl<const N: usize> Histogram<N> {
 #[cfg(test)]
 mod histogram_tests {
 
-    
-    
-
     use super::*;
 
     #[test]

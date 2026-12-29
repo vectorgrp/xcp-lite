@@ -15,6 +15,8 @@ serde = "1.0"
 serde_json = "1.0"
 lazy_static = "1.5"
 cdr = "0.2.4"
+# The CDR IDL generator of the serialized point cloud, this example's own crate
+xcp_idl_generator = { path = "xcp_idl_generator" }
 example_common = { path = "../common" }
 build-info = "0.0.47"
 

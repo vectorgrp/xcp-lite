@@ -12,6 +12,8 @@ use std::{
 
 use xcp_lite::registry::*;
 use xcp_lite::*;
+// The CDR IDL generator of the serialized point cloud, a crate of this example
+use xcp_idl_generator::prelude::*;
 
 //-----------------------------------------------------------------------------
 // Parameters
@@ -20,6 +22,38 @@ const APP_NAME: &str = "point_cloud_demo";
 
 const XCP_QUEUE_SIZE: u32 = 1024 * 64; // 64kB
 const MAINLOOP_CYCLE_TIME: u32 = 10000; // 10ms
+
+//-----------------------------------------------------------------------------
+// Serialized capture (CANape VLSD)
+
+/// Capture the CDR serialized value of a variable into the capture buffer of the given daq event
+/// Register the given metadata once
+/// This includes the serialization schema as annotation text of the variable (CANape VLSD, variable length signal description)
+macro_rules! daq_serialize {
+    // name, event, comment
+    ( $id:ident, $daq_event:expr, $comment:expr) => {{
+        static DAQ_OFFSET__: std::sync::atomic::AtomicI16 = std::sync::atomic::AtomicI16::new(-32768);
+        let byte_offset;
+        match DAQ_OFFSET__.compare_exchange(-32768, 0, std::sync::atomic::Ordering::Relaxed, std::sync::atomic::Ordering::Relaxed) {
+            Ok(_) => {
+                let annotation = GeneratorCollection::generate(&IDL::CDR, &$id.description()).unwrap();
+                let mc_support_data = McSupportData::new(McObjectType::Measurement).set_comment($comment);
+                byte_offset = $daq_event.add_capture(
+                    stringify!($id),
+                    std::mem::size_of_val(&$id),
+                    McValueType::new_blob(annotation, $daq_event.buffer.len().try_into().expect("buffer too large")), // max size: the buffer
+                    1,
+                    1,
+                    mc_support_data,
+                );
+                DAQ_OFFSET__.store(byte_offset, std::sync::atomic::Ordering::Relaxed);
+            }
+            Err(offset) => byte_offset = offset,
+        };
+        let v = cdr::serialize::<_, _, cdr::CdrBe>(&$id, cdr::Infinite).unwrap();
+        $daq_event.capture(&v, byte_offset);
+    }};
+}
 
 //-----------------------------------------------------------------------------
 // Command line arguments (shared parser, see examples/common)

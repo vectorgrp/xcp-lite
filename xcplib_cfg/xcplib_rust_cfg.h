@@ -90,16 +90,22 @@
 
 // Rust xcp-lite does not use the XCPlite event management, it has its own event management
 
-#undef OPTION_DAQ_EVENT_LIST // Disable DAQ event management
+#undef OPTION_DAQ_EVENT_LIST   // Disable DAQ event management
+#undef OPTION_DAQ_CONTEXT_LIST // Contexts and spans need the DAQ event management
+#undef OPTION_DAQ_VLSD         // Experimental VLSD DAQ lists, default configuration of xcplib only
 
 // Required by xcplib without OPTION_DAQ_EVENT_LIST, the xcp_evts and xcp_cals sections stay empty in Rust xcp-lite
 #define OPTION_SECTION_REGISTRATION
 
+// Memory bytes used for XCP DAQ tables, 12 bytes per DAQ list (event), 8 bytes per ODT, 6 bytes per measurement signal/block needed
+// Sufficient to measure one signal of each of the 1000 events at the same time, checked by tests/test_event_limit.rs
 #undef OPTION_DAQ_MEM_SIZE
-#define OPTION_DAQ_MEM_SIZE (1024 * 8) // Memory bytes used for XCP DAQ tables - 6 bytes per measurement signal/block needed
+#define OPTION_DAQ_MEM_SIZE (1024 * 32)
 
-#undef OPTION_DAQ_EVENT_COUNT     // Rust xcp-lite has its own event management, do not use the XCPlite event management
-#define OPTION_DAQ_EVENT_COUNT 64 // Maximum number of DAQ events (integer value, must be even)
+// Maximum number of DAQ events, must be even, xcplib accepts at most 1000, needs 2 bytes per event
+// Must be equal to XcpEvent::XCP_MAX_EVENTS in src/xcp/mod.rs, checked by tests/test_event_limit.rs
+#undef OPTION_DAQ_EVENT_COUNT
+#define OPTION_DAQ_EVENT_COUNT 1000
 
 #undef OPTION_DAQ_ASYNC_EVENT // Create an asynchronous, cyclic DAQ event for asynchronous data acquisition
 
